@@ -1,7 +1,7 @@
 if not game:IsLoaded() then 
     game.Loaded:Wait()
 end
-shared.VertexLoaded = true 
+
 local module = loadstring(game:HttpGet("https://raw.smokingscripts.org/module"))()
 local vertex = loadstring(game:HttpGet("https://raw.smokingscripts.org/Library"))()
 
@@ -29,6 +29,11 @@ local Murderer, Sheriff = nil, nil
 local highlightedPlayers = {}
 local currentTween, lastTeleportedCoin = nil, nil
 local GunHook, speed = nil, nil
+local VOID_Y = workspace.FallenPartsDestroyHeight
+local MAX_Y = 5000
+local LIMIT_TIME = 5
+local outOfBoundsStart = nil
+local lastPlatformCFrame = nil
 
 local Window = vertex:Window({
 	Title = "vertex",
@@ -769,19 +774,6 @@ local DodgeKnife = shared.Main:Toggle("DodgeKnife", "Dodge Thrown Knife", functi
     end
 end)
 
-local autoFarmToggle = shared.Main:Toggle("EndRound", "Auto End Round", function(value) 
-    if value then
-        Window:Notify({Title = 'Notification', Description = 'Flings Murderer when you are not in the round.', Duration = 5 })
-        repeat task.wait()
-            local murderer = Murderer and game.Players:FindFirstChild(Murderer) 
-            if murderer and not IsAlive(LocalPlayer, roles) and Murderer ~= LocalPlayer.Name then 
-                module:fling(murderer)
-                wait(3)
-            end
-        until not Options.EndRound:GetValue()
-    end
-end)
-
 shared.Main:Divider()
 
 shared.Main:Button({
@@ -794,11 +786,9 @@ shared.Main:Button({
         local hrp = character:FindFirstChild("HumanoidRootPart")
         if not hrp then return end
 
-        -- Find any lobby-like model in workspace
         for _, folder in pairs(workspace:GetChildren()) do
             if folder:IsA("Model") or folder:IsA("Folder") then
                 if string.find(string.lower(folder.Name), "lobby") then
-                    -- Look for a SpawnLocation inside it
                     for _, object in pairs(folder:GetDescendants()) do
                         if object:IsA("SpawnLocation") then
                             tween_teleport(
@@ -1008,7 +998,7 @@ end)
 
 local KillMurderer = shared.Roles:Toggle(
     "KillM",
-    "Kill Murderer (Blatant)",
+    "Kill Murderer (Blatant)"
     function(value)
         if value then
             repeat
@@ -1433,13 +1423,6 @@ end)()
 shared.tabs.Main:Select(shared.Main)
 shared.tabs.Settings:InsertConfigSection("Left", Window)
 vertex:LoadConfig(game.PlaceId)			
-
-local VOID_Y = workspace.FallenPartsDestroyHeight
-local MAX_Y = 5000
-local LIMIT_TIME = 5
-
-local outOfBoundsStart = nil
-local lastPlatformCFrame = nil
 
 local function getPlatformPosition(character)
     local root = character:FindFirstChild("HumanoidRootPart")
